@@ -42,13 +42,17 @@ def design_matrices(
         pred_cat = pred_features[categorical_cols].astype("string").fillna("__MISSING__")
 
         train_cat_encoded = pd.get_dummies(train_cat, columns=categorical_cols, dtype=float)
+        # Unknown prediction categories map to missing and receive all-zero indicators.
+        # Retain the original fallback for colliding dummy names across source columns.
+        if train_cat_encoded.columns.is_unique and not any(
+            other.startswith(f'{column}_')
+            for column in categorical_cols for other in categorical_cols if column != other
+        ):
+            for column in categorical_cols:
+                vocabulary = sorted(train_cat[column].unique())
+                pred_cat[column] = pd.Categorical(pred_cat[column], categories=vocabulary)
         pred_cat_encoded = pd.get_dummies(pred_cat, columns=categorical_cols, dtype=float)
-
-        # Use train columns only. Unseen prediction categories become all-zero.
-        pred_cat_encoded = pred_cat_encoded.reindex(
-            columns=train_cat_encoded.columns,
-            fill_value=0.0,
-        )
+        pred_cat_encoded = pred_cat_encoded.reindex(columns=train_cat_encoded.columns, fill_value=0.0)
     else:
         train_cat_encoded = pd.DataFrame(index=train_features.index)
         pred_cat_encoded = pd.DataFrame(index=pred_features.index)
@@ -94,7 +98,7 @@ def ridge_fit_predict(
     penalty = np.eye(X_train_aug.shape[1]) * alpha
     penalty[0, 0] = 0.0  # do not penalize intercept
 
-    beta = np.linalg.pinv(X_train_aug.T @ X_train_aug + penalty) @ X_train_aug.T @ y
+    beta = np.linalg.pinv(X_train_aug.T @ X_train_aug + penalty) @ (X_train_aug.T @ y)
     pred = X_pred_aug @ beta
 
     return np.maximum(pred, 0.0)
