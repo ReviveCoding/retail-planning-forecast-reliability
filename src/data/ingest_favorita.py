@@ -19,7 +19,7 @@ def load_favorita_weekly(raw_dir: str | Path) -> pd.DataFrame:
     holidays = pd.read_csv(raw_dir / 'holidays_events.csv', parse_dates=['date'])
     oil = pd.read_csv(raw_dir / 'oil.csv', parse_dates=['date'])
     df = train.merge(tx, on=['date','store_nbr'], how='left').merge(oil, on='date', how='left')
-    df['holiday_flag'] = df['date'].isin(set(holidays['date'])).astype(int)
+    df['holiday_flag'] = df['date'].isin(holidays['date']).astype(int)
     df['promotion_flag'] = df['onpromotion'].astype(int)
     df['week_id'] = ((df['date'] - df['date'].min()).dt.days // 7 + 1).astype(int)
     weekly = df.groupby(['store_nbr','item_nbr','week_id'], as_index=False).agg(
