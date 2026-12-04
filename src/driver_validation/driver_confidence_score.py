@@ -1,7 +1,7 @@
 from __future__ import annotations
 import numpy as np
 import pandas as pd
-from .event_study import event_study, event_study_details
+from .event_study import event_study, event_study_details, summarize_event_study
 from .did_style_validation import did_style_effect
 from .placebo_tests import placebo_test
 from .bootstrap_ci import bootstrap_mean_ci
@@ -27,8 +27,8 @@ def score_driver(
         'business_impact_weight': .10,
         'pretrend_quality': .05,
     }
-    ev = event_study(df, treatment_col, metric_col)
     ev_details = event_study_details(df, treatment_col, metric_col)
+    ev = summarize_event_study(ev_details)
     did = did_style_effect(df, treatment_col, metric_col)
     pl = placebo_test(df, treatment_col, metric_col, iterations=placebo_iterations)
     effect = float(ev['effect_mean'].iloc[0]) if len(ev) else 0.0
