@@ -18,7 +18,10 @@ def event_study_details(df: pd.DataFrame, treatment_col: str, metric_col='units_
 
 
 def event_study(df: pd.DataFrame, treatment_col: str, metric_col='units_actual') -> pd.DataFrame:
-    raw = event_study_details(df, treatment_col, metric_col)
+    return summarize_event_study(event_study_details(df, treatment_col, metric_col))
+
+
+def summarize_event_study(raw: pd.DataFrame) -> pd.DataFrame:
     if raw.empty:
         return pd.DataFrame(columns=['driver','effect_mean','effect_median','n_events'])
     agg = raw.groupby('driver', as_index=False).agg(effect_mean=('relative_lift','mean'), effect_median=('relative_lift','median'), n_events=('relative_lift','size'))
