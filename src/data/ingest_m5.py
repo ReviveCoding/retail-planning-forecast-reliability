@@ -57,8 +57,10 @@ def load_m5_long(raw_dir: str | Path, subset_cfg: dict | None = None) -> pd.Data
     )
     long_df = long_df.merge(calendar[['d','date','wm_yr_wk','event_name_1','weekday','month']], on='d', how='left')
     long_df = long_df.merge(prices, on=['store_id','item_id','wm_yr_wk'], how='left')
-    long_df['sell_price'] = long_df.groupby(['item_id','store_id'])['sell_price'].transform(lambda s: s.ffill().bfill())
-    long_df['sell_price'] = long_df['sell_price'].fillna(long_df['sell_price'].median())
+    # A future listing price must never fill an earlier forecast origin.
+    long_df = long_df.sort_values(['item_id', 'store_id', 'date'])
+    long_df['sell_price'] = long_df.groupby(['item_id','store_id'])['sell_price'].ffill()
+    long_df = long_df.dropna(subset=['sell_price']).copy()
     long_df['event_flag'] = long_df['event_name_1'].fillna('').ne('').astype(int)
     long_df['holiday_flag'] = long_df['event_name_1'].fillna('').str.contains('Holiday', case=False).astype(int)
     long_df['promotion_flag'] = 0

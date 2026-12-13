@@ -115,11 +115,15 @@ docs/                 methodology, roadmap, real-data guide, Windows run guide, 
 ### Project 1: Core Forecasting & Variance Bridge
 Creates M5-style weekly item-store panels, forecasts 1-week and 4-week demand, generates synthetic plans, and decomposes forecast-plan-actual gaps into unit, price, interaction, inventory proxy, capacity proxy, and residual effects. It also creates an intervention review queue so aggregate variance results map back to item-store actions.
 
+Each rolling forecast uses observations available at its origin. Prices carry forward within each item and store starting with the first observed price. Holdouts contain complete origin weeks, including across M5 year boundaries. Each fit excludes labels dated on or after the first held-out origin. The plan uses the first configured horizon (one week by default) and the model with the lowest prior validation WAPE. The metrics table identifies this choice separately from test WAPE.
+
 ### Project 2: Driver Validation & Confidence Scoring
 Uses Favorita-style promotion, holiday, transaction, and oil covariates to validate demand-driver hypotheses through event-study, DiD-style comparison, placebo tests, bootstrap intervals, pre-trend diagnostics, and confidence calibration.
 
 ### Project 3: Specialty-Enhanced Forecasting & Risk-Adjusted Planning
 Adds leakage-safe demand-state timestep features, mechanism-aware expected demand, validation-gated residual correction, and asymmetric demand-coverage metrics inspired by reliability and localization research.
+
+The validation gate fits both the structural model and the signed residual correction on training data. It compares their combined forecast with the tabular baseline, then refits the chosen approach using labels available before test. Only demand forecasts are floored at zero. Rerun `make run-all` to refresh old panels and evaluations.
 
 ### Project 4: GenAI Planning Narrative Evaluation
 Turns quantitative tables into stakeholder-readable summaries and evaluates whether the narrative stays faithful to source metrics and caveats. The module also generates controlled corrupted narratives to test whether the evaluation layer catches numeric hallucination, driver swapping, missing caveats, and unsupported claims.
