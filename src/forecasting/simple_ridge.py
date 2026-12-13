@@ -101,4 +101,5 @@ def ridge_fit_predict(
     beta = np.linalg.pinv(X_train_aug.T @ X_train_aug + penalty) @ (X_train_aug.T @ y)
     pred = X_pred_aug @ beta
 
-    return np.maximum(pred, 0.0)
+    # Residuals are signed. Demand callers constrain only the resulting forecast.
+    return pred

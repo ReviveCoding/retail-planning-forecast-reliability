@@ -15,11 +15,16 @@ def add_lag_rolling_features(df: pd.DataFrame, lags=(1,2,4,8), windows=(4,8)) ->
 
 
 def make_supervised(df: pd.DataFrame, horizon: int) -> pd.DataFrame:
+    if horizon < 1:
+        raise ValueError('Forecast horizon must be positive.')
     out = add_lag_rolling_features(df)
     g_units = out.groupby(['item_id','store_id'])['units_actual']
     g_price = out.groupby(['item_id','store_id'])['price_actual']
     out['target_units'] = g_units.shift(-horizon)
     out['target_price'] = g_price.shift(-horizon)
-    out['target_week_id'] = out['week_id'] + horizon
+    # M5 week keys jump at the year boundary. Match the exact row used for the label.
+    out['target_week_id'] = out.groupby(['item_id','store_id'])['week_id'].shift(-horizon)
     out['forecast_horizon'] = horizon
-    return out.dropna(subset=['target_units','target_price','lag_1','rolling_mean_4']).reset_index(drop=True)
+    out = out.dropna(subset=['target_units','target_price','lag_1','rolling_mean_4']).reset_index(drop=True)
+    out['target_week_id'] = out['target_week_id'].astype(out['week_id'].dtype)
+    return out

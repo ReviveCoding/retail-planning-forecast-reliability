@@ -130,12 +130,8 @@ def prepare_supervised(panel: pd.DataFrame) -> tuple[pd.DataFrame, list[str], st
 
 def split_by_time(df: pd.DataFrame, week_col: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     weeks = np.array(sorted(df[week_col].dropna().unique()))
-    if len(weeks) < 5:
-        n = len(df)
-        train = df.iloc[: int(n * 0.6)]
-        val = df.iloc[int(n * 0.6): int(n * 0.8)]
-        test = df.iloc[int(n * 0.8):]
-        return train, val, test
+    if len(weeks) < 3 or df[week_col].isna().any():
+        raise ValueError("Residual evaluation needs at least three distinct weeks and no missing dates.")
 
     train_end = max(1, int(len(weeks) * 0.6))
     val_end = max(train_end + 1, int(len(weeks) * 0.8))
