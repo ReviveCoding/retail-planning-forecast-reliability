@@ -2,9 +2,7 @@
 
 A local/offline end-to-end framework that connects public or sample retail demand data to forecast baselines, synthetic planning assumptions, Plan-vs-Actual and Actual-vs-Actual variance bridges, public-data driver validation, specialty-enhanced risk-adjusted forecasting, and evidence-grounded planning narratives.
 
-This repository was designed as an application-ready portfolio project for long-term planning and forecasting roles. It emphasizes reproducible forecasting workflows, variance decomposition, driver validation, confidence scoring, decision-support reporting, and careful claim boundaries.
-
-## What this repo demonstrates
+## Forecasting and validation workflow
 
 1. **Core forecasting and variance bridge**: M5-style weekly item-store demand forecasting, synthetic plan generation, and accounting-identity variance decomposition.
 2. **Driver validation and confidence scoring**: Favorita-style event-study and DiD-style driver validation with placebo tests, bootstrap intervals, pre-trend diagnostics, and confidence scores.
