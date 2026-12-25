@@ -126,4 +126,6 @@ The validation gate fits both the structural model and the signed residual corre
 ### Project 4: GenAI Planning Narrative Evaluation
 Turns quantitative tables into stakeholder-readable summaries and evaluates whether the narrative stays faithful to source metrics and caveats. The module also generates controlled corrupted narratives to test whether the evaluation layer catches numeric hallucination, driver swapping, missing caveats, and unsupported claims.
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
