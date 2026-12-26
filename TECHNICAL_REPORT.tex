@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize retail-planning-forecast-reliability}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{Separating demand correction from planning assumptions}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Separating demand correction from planning assumptions\par}
 
@@ -46,11 +52,11 @@
 
 The planning framework forecasts weekly item-store demand and then explains a synthetic plan's deviation from realized revenue. The two tasks use different evidence. Forecast errors come from future observations. Planning gaps also depend on assumptions about promotions, growth, stock and capacity.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 Even exact reconciliation of a revenue change leaves a choice about its attribution. Moving price before volume changes the share credited to demand. A symmetric calculation makes that choice visible.
 
-\sub{Forecast and variance accounting}
+\section{Forecast and variance accounting}
 
 The workflow supports M5 files or sample panels and evaluates one- and four-week horizons. Fit the structural model and signed residual on training data, compare the combination with the tabular baseline on validation and refit the selected approach with information available before test. Floor final demand at zero while allowing downward corrections.
 
@@ -67,11 +73,47 @@ Tabular and residual forecasts & WAPE, signed bias and planning cost & Two horiz
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/retail-planning-forecast-reliability/tree/77609853ff0866dec39f2d38f52413c5dd040d79}{\texttt{77609853ff08}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+
+\section{From the weekly panel to the planning bridge}
+
+The pipeline creates an item-store-week panel from real M5 files when available, otherwise it generates sample M5-like retail demand data. It evaluates seasonal naive, moving-average, and tree-based ML baselines over 1-week and 4-week horizons.
+
+The plan layer is intentionally synthetic. It converts baseline forecasts into planning assumptions using growth, event, promotion, strategic override, safety-stock, and capacity-buffer factors.
+
+Plan-vs-Actual revenue gap is decomposed into unit, price, interaction, inventory-proxy, capacity-proxy, and residual effects. The residual term preserves accounting identity.
+
+Favorita-style data are used for promotion, holiday, and transaction-surge hypothesis validation. Methods include event study, DiD-style comparison, placebo tests, bootstrap intervals, and confidence scoring.
+
+Demand-State Timestep adapts state-consistent timestep reasoning to retail demand. Business-mechanism residual correction separates structural expected demand from learned residuals. Asymmetric coverage metrics evaluate under-forecast coverage and over-buffer precision.
+
+\subsection{Timing of features and fitted residuals}
+
+For a forecast issued at $t$ for horizon $h$, the latest usable label for a historical issue $s$ satisfies $s+h\leq t$. In particular, the four-week learner cannot use the latest three one-week labels as if their four-week outcomes were known. Build rolling features on shifted history and fit preprocessing on the training portion. Validate at the same horizon before refitting to the allowed pretest period.
+
+Suppose $b$ is the tabular prediction and $r$ a proposed residual. Write the gated forecast as $\hat y_\alpha=(b+\alpha r)_+$. For nonnegative demand $y$, projection cannot increase absolute or squared error. If $b+\alpha r\geq0$ there is equality. If negative, the projected distance is $y$ and the original distance is $y+|b+\alpha r|$. This argument supports flooring only the final demand. Flooring the residual would prohibit corrections for systematic excess.
+
+\subsection{Comparison of the recorded GPU configurations}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44492\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.19189\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.36319\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Policy & \bfseries\color{Teal} Test WAPE & \bfseries\color{Teal} Bias result \\
+\midrule
+Tabular & 0.0719307 & Absolute bias 5.1701 \\
+Conservative residual & 0.0711335 & High-bias slice 36.1642 \\
+Sequence LSTM, weight 0.20 & 0.0717125 & Absolute bias 3.8347 \\
+Guarded correction, weight 0.10 & 0.0717160 & Absolute bias 0.4568 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The last two WAPE values differ by just 0.0000035. Their absolute bias differs by 3.3779. Signed cancellation makes a global bias summary insensitive to large offsetting local errors. The conservative residual's slice value uses a baseline of 37.8167. Comparing it with the overall 5.1701 would mix two populations.
+
+\section{Results for the specified comparison}
 
 \begingroup 
 
@@ -98,7 +140,35 @@ The conservative correction reduces WAPE by about 1.11\% versus the tabular refe
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{Allocating the interaction between volume and price}
+
+
+\section{Why the planning quantity can exceed the median}
+
+With underage charge $c_u>0$, overage charge $c_o>0$ and order $q$, consider the conditional objective
+
+\mathline{L(q)=E[c_u(Y-q)_++c_o(q-Y)_+\mid X].}
+
+The right derivative is $(c_u+c_o)F(q)-c_u$ and the left derivative replaces $F(q)$ by $F(q^-)$. The slopes are nondecreasing. An optimum therefore has $F(q^-)\leq c_u/(c_u+c_o)\leq F(q)$. Equal costs choose a median. A cost ratio of four chooses an 80th percentile when the distribution is continuous. Inventory carryover and shared capacity can invalidate the one-period solution.
+
+In the recorded high-bias slice, the GPU median policy reduces absolute bias by 92.48\% and the lost-sales proxy by 44.76\%, with a reported coverage-F1 change of +0.04\%. The global validation choice still favors a fixed safety buffer. This difference can arise if the high-bias slice is small, or if a local reduction in lost sales costs more in excess inventory elsewhere.
+
+\subsection{Checking a revenue decomposition}
+
+For an illustrative plan of 100 units at 10 and realized sales of 90 at 12, the gap is 80. Holding planned price gives a quantity effect of \ensuremath{-}100. Holding planned quantity gives a price effect of 200. The product of the changes contributes \ensuremath{-}20. These terms sum to 80. A second attribution that labels the lost units as capacity related must remove their contribution from quantity or add an offsetting residual. Otherwise the same ten units are counted twice.
+
+\section{Reconstructing the policy selector}
+
+The implementation keeps lost-sales proxy $L$, overstock proxy $O$, underforecast frequency $U$ and absolute percentage measure $W$ in separate columns. It forms three scalar losses before sorting eligible validation policies.
+
+\mathline{C_{\rm balanced}=L+O+0.10U,\quad C_{\rm service}=3L+0.75O+0.25U,\quad C_{\rm conservative}=L+2O+0.50W .}
+
+With $U$ and $W$ held fixed, one unit less lost sales can offset one extra unit of excess stock in the balanced criterion, four in the service criterion and only half a unit in the conservative criterion. The coefficients therefore encode a substantive preference even on a fixed forecast table. The scores operate on proxy units and cannot be interpreted as a common currency value.
+
+Consider a candidate reducing $L$ by 0.01 while adding 0.02 to $O$ with the other arguments unchanged. The service loss moves by \ensuremath{-}0.015, balanced loss by +0.01 and conservative loss by +0.03. This constructed perturbation demonstrates how the fixed-buffer policy can remain globally competitive despite a concentrated improvement in a difficult slice.
+
+For the overstock-limited selection path, eligibility requires $O\leq\max(O_{\rm baseline}+0.05,0.10)$. The implementation can fall back to the full validation table if no row qualifies. For the balanced and conservative objectives, coverage F1 breaks ties. The service comparison also consults lost sales and coverage recall. Reproducing these choices requires saving the full validation table before restricting the candidates. Merely sorting final WAPE would implement a different decision.
+
+\section{Allocating the interaction between volume and price}
 
 Let $q_1=q_0+d_q$ and $p_1=p_0+d_p$. Define the quantity effect by computing both orders of the price and quantity updates and averaging the two quantity contributions. Use the same rule for price. Other operational adjustments remain separate.
 
@@ -127,35 +197,27 @@ Averaging across the two update orders splits the interaction equally and recove
 
 For a constructed plan of 100 units at price 10, realized volume is 110. At a price increase of two the contributions are 110 and 210, summing to 320. Pricing volume at the original price alone would allocate only 100 to quantity.
 
-\chaptertitle{04\quad VERIFICATION}{Forecast origin and dependence over time}
+
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad item and forecast origin}
 
 Reconcile each item and horizon before summing. Track any inventory constraint as a separate counterfactual with a named residual. For forecast comparisons check that the validation decision and the horizon are unchanged. Do not infer the effect of extra stock from forecast accuracy alone.
 
-\sub{Statistical considerations}
-
-At an origin $t$, information consists of records whose availability time is no later than $t$. A label with horizon $h$ can enter fitting only once its outcome has matured. If successive evaluation intervals overlap, even independently generated daily innovations can enter several losses.
-
-For a scalar sequence of paired differences with stationary autocovariance $\gamma_k$, expansion of the variance of a sum gives
-
-\mathline{\operatorname{Var}(\bar D)=\frac1T\left[\gamma_0+2\sum_{k=1}^{T-1}(1-k/T)\gamma_k\right].}
-
-Exactly $T-k$ ordered forward pairs are separated by lag $k$. Their reverse pairs give the factor of two. Treating observations as independent drops all lag terms. Positive serial correlation can therefore produce overly narrow uncertainty estimates.
-
-Choose temporal blocks to preserve the dependence relevant to the outcome. Carry both alternatives through the same block boundaries and recompute the endpoint. A short time span leaves few distinct histories. Compare block choices descriptively when the data cannot support a precise long-run variance estimate.
-
 \sub{Reproduction}
 
 Run {\small\texttt{make run-all}} to refresh the core panels and evaluations. Record the dataset mode and forecast horizon. The optional GPU results use a separate validation record. Synthetic planning overrides, proxy lost sales and event-study associations cannot establish realized revenue gains.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{retail-planning-forecast-reliability}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/retail-planning-forecast-reliability/blob/77609853ff0866dec39f2d38f52413c5dd040d79/README.md}{Project documentation}}
 
@@ -165,13 +227,31 @@ Run {\small\texttt{make run-all}} to refresh the core panels and evaluations. Re
 
 \entry{R4}{\href{https://github.com/ReviveCoding/retail-planning-forecast-reliability/blob/77609853ff0866dec39f2d38f52413c5dd040d79/docs/claims.md}{docs/\allowbreak{}claims.md}}
 
+
+
+\entry{E1}{\href{https://github.com/ReviveCoding/retail-planning-forecast-reliability/blob/77609853ff0866dec39f2d38f52413c5dd040d79/docs/data_card.md}{docs/\allowbreak{}data\_\allowbreak{}card.md}}
+
+\entry{E2}{\href{https://github.com/ReviveCoding/retail-planning-forecast-reliability/blob/77609853ff0866dec39f2d38f52413c5dd040d79/docs/model_card.md}{docs/\allowbreak{}model\_\allowbreak{}card.md}}
+
+\entry{E3}{\href{https://github.com/ReviveCoding/retail-planning-forecast-reliability/blob/77609853ff0866dec39f2d38f52413c5dd040d79/scripts/run_gpu_quantile_policy_selector.py}{scripts/\allowbreak{}run\_\allowbreak{}gpu\_\allowbreak{}quantile\_\allowbreak{}policy\_\allowbreak{}selector.py}}
+
+\entry{E4}{\href{https://github.com/ReviveCoding/retail-planning-forecast-reliability/blob/77609853ff0866dec39f2d38f52413c5dd040d79/scripts/run_gpu_sequence_residual_experiment.py}{scripts/\allowbreak{}run\_\allowbreak{}gpu\_\allowbreak{}sequence\_\allowbreak{}residual\_\allowbreak{}experiment.py}}
+
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 The M5 competition [M1] provides the retail setting. Point forecast decisions [M2] depend on the cost of inventory errors. The WAPE and bias results use the project's aggregation conventions alongside standard forecast-error concepts [M3].
 
+
+
+\textsf{\color{Teal}[S1]} The sequence model predicts a correction to the tabular baseline. The fixed buffer operates after forecasting.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://doi.org/10.1016/j.ijforecast.2021.11.013}{S. Makridakis, E. Spiliotis and V. Assimakopoulos (2022). M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting. 10.1016/j.ijforecast.2021.11.013}}
 
@@ -181,9 +261,15 @@ The M5 competition [M1] provides the retail setting. Point forecast decisions [M
 
 \entry{M4}{\href{https://doi.org/10.1080/07350015.1995.10524599}{F. Diebold and R. Mariano (1995). Comparing Predictive Accuracy. JBES. 10.1080/07350015.1995.10524599}}
 
+
+
+\entry{S1}{\href{https://doi.org/10.1162/neco.1997.9.8.1735}{Sepp Hochreiter and Jürgen Schmidhuber (1997). Long short-term memory. Neural Computation 9, 1735-1780.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/retail-planning-forecast-reliability}{ReviveCoding / retail-planning-forecast-reliability}\par}
 
