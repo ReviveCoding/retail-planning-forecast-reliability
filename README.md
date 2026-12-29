@@ -2,6 +2,8 @@
 
 A local/offline end-to-end framework that connects public or sample retail demand data to forecast baselines, synthetic planning assumptions, Plan-vs-Actual and Actual-vs-Actual variance bridges, public-data driver validation, specialty-enhanced risk-adjusted forecasting, and evidence-grounded planning narratives.
 
+In the [optional GPU study](docs/GPU_SPECIALTY_VALIDATION_SUMMARY.md), adding an LSTM residual at weight 0.20 to the tabular forecast reduced absolute bias from 5.1701 to 3.8347. Test WAPE fell from 0.0719307 to 0.0717125. The conservative residual yielded a lower WAPE of 0.0711335. Global policy validation retained fixed safety buffers.
+
 ## Forecasting and validation workflow
 
 1. **Core forecasting and variance bridge**: M5-style weekly item-store demand forecasting, synthetic plan generation, and accounting-identity variance decomposition.
